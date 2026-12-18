@@ -1,0 +1,10 @@
+venv/
+__pycache__/
+*.pyc
+output/
+*.pdf
+gst_billing.db
+migrate.py
+
+
+pdf_generator.py
