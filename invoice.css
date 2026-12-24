@@ -1,0 +1,205 @@
+@page { 
+    size: A4; 
+    margin: 10mm; 
+}
+
+body { 
+    font-family: sans-serif; 
+    font-size: 10.5px; 
+    color: #111;
+    margin: 0;
+}
+
+.invoice-page { 
+    border: 1px solid #333;
+    break-after: page; 
+}
+
+.invoice-page:last-child { 
+    break-after: auto; 
+}
+
+/* Top Banner */
+.title-banner{
+    background: #edf4e3;
+    color: #688c32;
+    text-align: center;
+    font-size: 18px;
+    font-weight: bold;
+    padding: 6px 0;
+    border-bottom: 1px solid #333;
+    letter-spacing: 1px;
+}
+
+/* Seller + Invoice Meta */
+.header-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 8px 10px 10px;
+    gap: 12px;
+}
+
+.seller-col {
+    width: 60%;
+}
+
+.meta-col {
+    width: 36%;
+}
+
+.seller-name {
+    font-size: 16px;
+    font-weight: bold;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+}
+
+.kv-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.kv-table td {
+    padding: 2px 4px 2px 0;
+    vertical-align: top;
+    border: none;
+}
+
+.kv-label {
+    font-weight: bold;
+    white-space: nowrap;
+    width: 1%;
+}
+
+.meta-col .kv-label {
+    text-align: right;
+    padding-right: 8px;
+}
+
+/* Recipient Bar & Grid  */
+.party-bar {
+    display: flex;
+    color: #fff;
+    font-weight: bold;
+    font-size: 10.5px;
+}
+
+.party-bar .left {
+    width: 100%;
+    background: #688c32;
+    padding: 4px 8px;
+    box-sizing: border-box;
+}
+
+.party-bar .right {
+    width: 50%;
+    background: #a6a6a6;
+    padding: 4px 8px;
+    box-sizing: border-box;
+}
+
+.party-grid {
+    display: flex;
+    padding: 6px 8px 10px;
+    gap: 16px;
+}
+
+.party-col {
+    width: 100%;
+}
+
+/* Items Table & Totals Footer  */
+.items-table {
+    width: 100%;
+    border-collapse: collapse;
+    border-top: 1px solid #333;
+}
+
+.items-table thead th {
+    background: #688c32;
+    color: #fff;
+    font-weight: bold;
+    padding: 5px 6px;
+    text-align: center;
+    border: none;
+}
+
+.items-table tbody td {
+    padding: 4px 6px;
+    border: none;
+    height: 18px;
+}
+
+.items-table tbody tr:nth-child(even) {
+    background: #f2f7ec;
+}
+
+.items-table tfoot td, 
+.items-table tfoot th {
+    padding: 4px 6px;
+    border: none;
+}
+
+.items-table tfoot tr.sub-row td {
+    border-top: 1px solid #ccc;
+    font-weight: bold;
+}
+
+.items-table tfoot tr.total-final {
+    background: #edf4e3;
+    color: #688c32;
+    font-weight: bold;
+    font-size: 11.5px;
+}
+
+.words-cell {
+    vertical-align: middle;
+    border-top: 1px solid #ccc !important;
+}
+
+.center {
+    text-align: center;
+}
+
+.num {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+/* Bottom 3-column bar */
+.bottom-grid {
+    display: flex;
+    border-top: 1px solid #333;
+    min-height: 95px;
+}
+
+.decl-col {
+    width: 34%;
+    padding: 6px 8px;
+    border-right: 1px solid #333;
+    font-size: 10px;
+    box-sizing: border-box;
+}
+
+.bank-col {
+    width: 28%;
+    padding: 6px 8px;
+    border-right: 1px solid #333;
+    font-size: 10px;
+    box-sizing: border-box;
+}
+
+.sig-col {
+    width: 38%;
+    padding: 6px 8px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    text-align: center;
+    box-sizing: border-box;
+}
+
+.sig-label {
+    font-size: 10px;
+}

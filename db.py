@@ -112,7 +112,7 @@ def load_invoices_range(conn, seller_code:str, start:int, end:int) -> list[dict]
         for row in inv_rows:
             cur.execute(
                 """
-                SELECT ii.vehichle_no, ii.item_id, ii,qty, ii.rate, ii.line_amount, i.item_desc, i.hsn_sac, i.unit
+                SELECT ii.vehicle_no, ii.item_id, ii.qty, ii.rate, ii.line_amount, i.item_desc, i.hsn_sac, i.unit
                 FROM invoice_items ii JOIN items i ON i.item_id = ii.item_id
                 WHERE ii.invoice_id = ?
                 ORDER BY ii.line_id ASC 
