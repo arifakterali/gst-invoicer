@@ -109,7 +109,27 @@ def collect_line_inputs(items: dict, rate_cache: dict) -> list[dict]:
             "rate": rate,
             "vehicle_no": vehicle_no,
         })
-   
+
+def prompt_and_build_invoice(seller, customer, items, rate_cache=None, default_date=None, invoice_no=None) -> dict | None:
+    if rate_cache is None:
+        rate_cache = {}
+    invoice_date = prompt_date(default_date)
+    if invoice_date is None:
+        return None
+    line_input = collect_line_inputs(items, rate_cache)
+    if not line_input:
+        return None
+    
+    invoice = billing.build_invoice(seller, customer, line_input, invoice_date=invoice_date, invoice_no=invoice_no,)
+    print(f"""
+        SUMMARY:
+        invoice no: {invoice['invoice_no']}
+        subtotal: {invoice['subtotal']} 
+        grand total: {invoice['grand_total']}
+        eway bill required?: {'Yes' if invoice['eway_bill_required'] else 'No'} 
+        """)
+
+    return invoice 
 
 def create_invoices_flow(conn, sellers, customers, items):
         seller = choose_from_dict("seller", sellers)
@@ -122,22 +142,10 @@ def create_invoices_flow(conn, sellers, customers, items):
         rate_cache = {}
         last_date = None
         while True: 
-            invoice_date = prompt_date(last_date)
-            if invoice_date is None:
+            invoice = prompt_and_build_invoice(seller, customers, items, rate_cache=rate_cache, default_date=last_date,)
+            if invoice is None:
                 break
-            last_date = invoice_date
-            line_input = collect_line_inputs(items, rate_cache)
-            if not line_input:
-                break
-            invoice = billing.build_invoice(seller, customer, line_input, invoice_date=invoice_date)
-
-            print(f"""
-                SUMMARY:
-                invoice no: {invoice['invoice_no']}
-                subtotal: {invoice['subtotal']} 
-                grand total: {invoice['grand_total']}
-                eway bill required?: {'Yes' if invoice['eway_bill_required'] else 'No'} 
-            """)
+            last_date = invoice["invoice_date"]
 
             if questionary.confirm(
                 f"Save invoice #{invoice['invoice_no']}?",
@@ -186,10 +194,10 @@ def generate_draft_invoice_flow(sellers, customers, items):
     invoice_date = prompt_date()
     if invoice_date is None:
         return
-    line_input = collect_line_inputs(items, {})
-    if not line_input:
+    invoice = prompt_and_build_invoice(seller, customer, items, invoice_no=invoice_no,)
+    if invoice is None:
         return
-    invoice = billing.build_invoice(seller, customer, line_input, invoice_date=invoice_date, invoice_no=invoice_no,)
+    
     pdf_path = pdf_generator.generate_invoice_pdf(
         invoice,
         f"output/DRAFT_{seller['code']}_invoice_{invoice_no}.pdf",
@@ -246,6 +254,32 @@ def view_db_flow(conn, sellers, customers, items):
         elif choice in (None, "Back"):
             break
 
+def update_invoice_flow(conn, sellers, customers, items):
+    seller = choose_from_dict("seller", sellers)
+    if seller is None:
+        return
+    invoice_no = prompt_int("Enter Invoice No to edit: ")
+    raw_list = db.load_invoices_range(conn, seller["code"], invoice_no, invoice_no)
+    if not raw_list: 
+        print("Invoice not found.")
+        return
+    customer = choose_from_dict("customer", customers)
+    if customer is None:
+        return
+
+    updated = prompt_and_build_invoice(seller, customer, items, invoice_no=invoice_no)
+    if updated is None:
+        return
+
+    if questionary.confirm(
+        f"Save changes to invoice #{invoice_no}?",
+        default=True
+    ).ask():
+        db.update_invoice(conn, raw_list[0]["invoice_id"], updated)
+        print(f"Updated invoice #{invoice_no}")
+    else:
+        print("Cancelled. No changes saved.")
+
 
 if __name__ == "__main__":
     conn = db.get_connection()
@@ -258,6 +292,7 @@ if __name__ == "__main__":
                 "GST Invoicer Options: ",
                 choices = [
                     "create & save invoices",
+                    "edit an invoice",
                     "generate pdf",
                     "view database info",
                     "generate draft invoice",
@@ -267,6 +302,8 @@ if __name__ == "__main__":
 
             if choice == "create & save invoices":
                 create_invoices_flow(conn, sellers, customers, items)
+            elif choice == "edit an invoice":
+                update_invoice_flow(conn, sellers, customers, items)
             elif choice == "generate pdf":
                 generate_pdf_flow(conn, sellers)
             elif choice == "view database info":

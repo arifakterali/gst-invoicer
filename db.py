@@ -185,3 +185,55 @@ def save_invoice(conn, invoice):
         raise
     finally:
         cur.close()
+
+def update_invoice(conn, invoice_id, invoice):
+    cur = conn.cursor()
+    try:
+        cur.execute(
+            """
+            update invoices
+            set invoice_date = ?, customer_id = ?, subtotal = ?, cgst_amount = ?, sgst_amount = ?, round_off = ?, grand_total = ?
+            where invoice_id = ?
+            """,
+            (
+                invoice["invoice_date"].isoformat(),
+                invoice["customer"]["customer_id"],
+                str(invoice["subtotal"]),
+                str(invoice["cgst_amount"]),
+                str(invoice["sgst_amount"]),
+                str(invoice["round_off"]),
+                str(invoice["grand_total"]),
+                invoice_id,
+            ),
+        )
+
+        cur.execute(
+            "delete from invoice_items where invoice_id = ?",
+            (invoice_id,),
+        )
+
+        line_rows = [
+            (
+                invoice_id,
+                line["vehicle_no"],
+                line["item_id"],
+                str(line["qty"]),
+                str(line["rate"]),
+                str(line["line_amount"]),
+            )
+            for line in invoice["lines"]
+        ]
+        cur.executemany(
+            """
+            insert into invoice_items (invoice_id, vehicle_no, item_id, qty, rate, line_amount)
+            values (?, ?, ?, ?, ?, ?)
+            """,
+            line_rows,
+        )
+
+        conn.commit()
+    except Exception:
+        conn.rollback()
+        raise
+    finally:
+        cur.close()
