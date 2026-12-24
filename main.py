@@ -175,6 +175,26 @@ def generate_pdf_flow(conn, sellers):
     )
     print("PDF saved at:", pdf_path)
 
+def generate_draft_invoice_flow(sellers, customers, items):
+    seller = choose_from_dict("seller", sellers)
+    if seller is None:
+        return
+    customer = choose_from_dict("customer", customers)
+    if customer is None:
+        return
+    invoice_no = prompt_int("Draft Invoice No: ")
+    invoice_date = prompt_date()
+    if invoice_date is None:
+        return
+    line_input = collect_line_inputs(items, {})
+    if not line_input:
+        return
+    invoice = billing.build_invoice(seller, customer, line_input, invoice_date=invoice_date, invoice_no=invoice_no,)
+    pdf_path = pdf_generator.generate_invoice_pdf(
+        invoice,
+        f"output/DRAFT_{seller['code']}_invoice_{invoice_no}.pdf",
+    )
+    print("Draft PDF saved at:", pdf_path)
 
 def view_db_flow(conn, sellers, customers, items):
     while True: 
@@ -240,6 +260,7 @@ if __name__ == "__main__":
                     "create & save invoices",
                     "generate pdf",
                     "view database info",
+                    "generate draft invoice",
                     "exit",
                 ],
             ).ask()
@@ -250,6 +271,8 @@ if __name__ == "__main__":
                 generate_pdf_flow(conn, sellers)
             elif choice == "view database info":
                 view_db_flow(conn, sellers, customers, items)
+            elif choice == "generate draft invoice":
+                generate_draft_invoice_flow(sellers, customers, items)
             elif choice in (None, "exit"):
                 break
     finally:
